@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import com.android.compose.animation.bounceable
 import com.android.customization.picker.color.ui.compose.Shader.CUSTOM_SHADER
 import com.android.systemui.monet.ColorScheme
+import com.google.ux.material.libmonet.dynamiccolor.ColorSpec.SpecVersion
 import com.android.themepicker.R
 import com.android.wallpaper.picker.option.ui.compose.OptionBounceable
 import com.google.ux.material.libmonet.dynamiccolor.DynamicScheme
@@ -121,6 +122,7 @@ fun ColorVariantPicker(
     selectedOption: Int?,
     previewingSeedColors: List<Int>?,
     previewingIsDarkMode: Boolean,
+    contrast: Float,
     onClick: (Int) -> Unit,
     onCancel: () -> Unit,
     onConfirm: () -> Unit,
@@ -144,10 +146,18 @@ fun ColorVariantPicker(
         ) {
             itemsIndexed(styleOptions) { idx, option ->
                 val isSelected = option.style == selectedOption
+                // DiamaneOS: at the system's contrast, as SystemUI builds the colours it applies.
                 val scheme =
-                    remember(previewingSeedColors, previewingIsDarkMode) {
+                    remember(previewingSeedColors, previewingIsDarkMode, contrast) {
                         if (!previewingSeedColors.isNullOrEmpty()) {
-                            ColorScheme(previewingSeedColors, previewingIsDarkMode, option.style)
+                            ColorScheme(
+                                    previewingSeedColors,
+                                    previewingIsDarkMode,
+                                    option.style,
+                                    contrast.toDouble(),
+                                    SpecVersion.SPEC_2026,
+                                    DynamicScheme.DEFAULT_PLATFORM,
+                                )
                                 .materialScheme
                         } else null
                     }
@@ -232,20 +242,21 @@ fun GradientOption(
     @ThemeStyle.Type style: Int,
 ) {
     ColorOption(isSelected = isSelected, modifier = modifier) {
+        // DiamaneOS: ask the scheme for each role, as getColorScheme does.
         val materialColors = MaterialDynamicColors()
         val colors = scheme?.let {
             when (style) {
                 ThemeStyle.SPRITZ ->
                     VariantColors(
-                        background = materialColors.secondaryFixed().getArgb(scheme),
-                        midLayer = materialColors.secondaryFixed().getArgb(scheme),
-                        topLayer = materialColors.primaryFixed().getArgb(scheme),
+                        background = scheme.getArgb(materialColors.secondaryFixed()),
+                        midLayer = scheme.getArgb(materialColors.secondaryFixed()),
+                        topLayer = scheme.getArgb(materialColors.primaryFixed()),
                     )
                 else ->
                     VariantColors(
-                        background = materialColors.tertiaryFixed().getArgb(scheme),
-                        midLayer = materialColors.secondaryFixed().getArgb(scheme),
-                        topLayer = materialColors.primaryFixed().getArgb(scheme),
+                        background = scheme.getArgb(materialColors.tertiaryFixed()),
+                        midLayer = scheme.getArgb(materialColors.secondaryFixed()),
+                        topLayer = scheme.getArgb(materialColors.primaryFixed()),
                     )
             }
         }

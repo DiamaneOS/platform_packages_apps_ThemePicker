@@ -40,6 +40,7 @@ import com.android.wallpaper.testing.FakeDisplaysProvider
 import com.android.wallpaper.testing.FakeDisplaysProvider.Companion.FOLDABLE_UNFOLDED_LAND
 import com.android.wallpaper.testing.FakeDisplaysProvider.Companion.HANDHELD
 import com.android.wallpaper.testing.FakeDisplaysProvider.Companion.TABLET_LAND
+import com.android.wallpaper.testing.FakeUiModeManager
 import com.android.wallpaper.testing.collectLastValue
 import com.android.wallpaper.util.DisplayUtils
 import com.google.common.truth.Truth.assertThat
@@ -85,6 +86,7 @@ class ColorPickerViewModelTest {
     @Inject lateinit var darkModeStateRepository: DarkModeStateRepository
     @Inject lateinit var displayUtils: DisplayUtils
     @Inject lateinit var displaysProvider: FakeDisplaysProvider
+    @Inject lateinit var uiModeManager: FakeUiModeManager
 
     @Before
     fun setUp() {
@@ -96,7 +98,12 @@ class ColorPickerViewModelTest {
         testScope = TestScope(testDispatcher)
 
         colorUpdateViewModel =
-            ColorUpdateViewModel(context, RetainedLifecycleImpl(), darkModeStateRepository)
+            ColorUpdateViewModel(
+                context,
+                RetainedLifecycleImpl(),
+                darkModeStateRepository,
+                uiModeManager,
+            )
 
         underTest =
             ColorPickerViewModel(

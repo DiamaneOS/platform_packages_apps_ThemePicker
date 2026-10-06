@@ -102,6 +102,8 @@ import com.android.customization.picker.color.ui.viewmodel.ColorOptionViewModel
 import com.android.customization.picker.color.ui.viewmodel.ColorPickerViewModel
 import com.android.customization.picker.mode.ui.viewmodel.DarkModeViewModel
 import com.android.systemui.monet.ColorScheme
+import com.google.ux.material.libmonet.dynamiccolor.ColorSpec.SpecVersion
+import com.google.ux.material.libmonet.dynamiccolor.DynamicScheme
 import com.android.themepicker.R
 import com.android.wallpaper.config.BaseFlags
 import kotlin.math.ceil
@@ -180,6 +182,7 @@ fun ColorFloatingSheet(
         colorPickerViewModel.colorSeedOptions.collectAsStateWithLifecycle(
             initialValue = emptyList()
         )
+    val contrast: Float by colorPickerViewModel.contrast.collectAsStateWithLifecycle()
     val styleOptions = colorPickerViewModel.styleOptions.map { StyleBounceable(it) }
 
     // Maps each ColorType to a pair of indices (start inclusive, end exclusive) representing its
@@ -221,15 +224,19 @@ fun ColorFloatingSheet(
     }
 
     PlatformTheme {
+        // DiamaneOS: at the system's contrast, as SystemUI builds the colours it applies.
         val scheme =
             if (colorPickerViewModel.isUiColorPreviewEnabled(LocalContext.current)) {
                 val previewScheme =
-                    remember(previewingColorOption, previewingIsDarkMode, previewingStyle) {
+                    remember(previewingColorOption, previewingIsDarkMode, previewingStyle, contrast) {
                         previewingColorOption?.let {
                             ColorScheme(
                                     it.seedColors,
                                     previewingIsDarkMode,
                                     previewingStyle ?: it.style,
+                                    contrast.toDouble(),
+                                    SpecVersion.SPEC_2026,
+                                    DynamicScheme.DEFAULT_PLATFORM,
                                 )
                                 .materialScheme
                         }
@@ -265,6 +272,7 @@ fun ColorFloatingSheet(
                             selectedOption = previewingStyle,
                             previewingSeedColors = previewingColorOption?.seedColors,
                             previewingIsDarkMode = previewingIsDarkMode,
+                            contrast = contrast,
                             onClick = colorPickerViewModel::onStyleOptionClick,
                             onCancel = colorPickerViewModel::cancelStyleOptionSelection,
                             onConfirm = colorPickerViewModel::confirmStyleOptionSelection,

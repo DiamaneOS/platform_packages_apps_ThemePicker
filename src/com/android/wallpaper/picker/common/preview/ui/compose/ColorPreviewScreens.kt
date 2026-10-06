@@ -54,6 +54,8 @@ import com.android.customization.picker.color.ui.compose.getColorScheme
 import com.android.customization.picker.color.ui.viewmodel.ColorPickerViewModel
 import com.android.customization.picker.mode.ui.viewmodel.DarkModeViewModel
 import com.android.systemui.monet.ColorScheme
+import com.google.ux.material.libmonet.dynamiccolor.ColorSpec.SpecVersion
+import com.google.ux.material.libmonet.dynamiccolor.DynamicScheme
 import com.android.wallpaper.customization.ui.viewmodel.ThemePickerCustomizationOptionsViewModel
 import com.android.wallpaper.picker.common.preview.ui.binder.BasePreviewBinder.MEDIA_OVERLAY_SURFACE_LAYER
 import com.android.wallpaper.picker.common.preview.ui.view.CustomizationSurfaceView
@@ -113,6 +115,7 @@ fun ColorPreviewScreens(
         )
     val previewingIsDarkMode: Boolean by
         darkModeViewModel.previewingIsDarkMode.collectAsStateWithLifecycle(initialValue = false)
+    val contrast: Float by colorPickerViewModel.contrast.collectAsStateWithLifecycle()
 
     val coroutineScope = rememberCoroutineScope()
 
@@ -126,10 +129,18 @@ fun ColorPreviewScreens(
     }
 
     PlatformTheme {
+        // DiamaneOS: at the system's contrast, as SystemUI builds the colours it applies.
         val previewScheme =
-            remember(previewingColorOption, previewingIsDarkMode, previewingStyle) {
+            remember(previewingColorOption, previewingIsDarkMode, previewingStyle, contrast) {
                 previewingColorOption?.let {
-                    ColorScheme(it.seedColors, previewingIsDarkMode, previewingStyle ?: it.style)
+                    ColorScheme(
+                            it.seedColors,
+                            previewingIsDarkMode,
+                            previewingStyle ?: it.style,
+                            contrast.toDouble(),
+                            SpecVersion.SPEC_2026,
+                            DynamicScheme.DEFAULT_PLATFORM,
+                        )
                         .materialScheme
                 }
             }
