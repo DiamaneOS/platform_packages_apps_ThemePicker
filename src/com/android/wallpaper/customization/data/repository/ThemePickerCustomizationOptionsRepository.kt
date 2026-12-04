@@ -40,26 +40,9 @@ constructor(
     private val preferences: WallpaperPreferences,
 ) {
 
+    // DiamaneOS Tally: suppress "NEW" badges across Wallpaper & style entries.
     private val _showNewLabelOptions: MutableStateFlow<Set<CustomizationOption>> =
-        MutableStateFlow(
-            buildSet {
-                if (preferences.getPackThemeNewLabelVersion() < PACK_THEME_VERSION) {
-                    add(PACK_THEME)
-                }
-                if (
-                    preferences.getClockNewLabelVersion() < CLOCK_VERSION &&
-                        flags.isAiClocksEnabled(appContext)
-                ) {
-                    add(CLOCK)
-                }
-                if (preferences.getColorsNewLabelVersion() < COLORS_VERSION) {
-                    add(COLORS)
-                }
-                if (preferences.getIconsNewLabelVersion() < ICONS_VERSION) {
-                    add(APP_ICONS)
-                }
-            }
-        )
+        MutableStateFlow(emptySet())
 
     /** Options that need to show new label after the option entry title */
     val showNewLabelOptions = _showNewLabelOptions.asStateFlow()

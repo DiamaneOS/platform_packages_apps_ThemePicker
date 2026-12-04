@@ -713,6 +713,7 @@ object ClockFloatingSheetBinder {
             clockFloatingSheet.requireViewById(R.id.clock_customization_title)
         val badgeTextView: View =
             clockFloatingSheet.requireViewById(R.id.clock_customization_new_badge)
+        badgeTextView.isVisible = false
 
         this.adapter = adapter
         val layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
@@ -730,7 +731,7 @@ object ClockFloatingSheetBinder {
                         val isCustomClock = item?.payload?.hasPresets ?: false
                         if (isCustomClock) {
                             titleTextView.text = context.getString(R.string.custom_clocks_label)
-                            badgeTextView.isVisible = true
+                            badgeTextView.isVisible = false
                         } else {
                             titleTextView.text = context.getString(R.string.classic_clock_title)
                             badgeTextView.isVisible = false
